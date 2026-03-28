@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#f5f7fb" />
+  <meta
+    name="description"
+    content="Signal Capture is a mobile-first signal extraction tool for capturing raw observations, evaluating them, and generating structured insight."
+  />
+  <title>Signal Capture</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="eyebrow">Personal Operating System</div>
+        <h1>Signal Capture</h1>
+        <p class="subtitle">
+          Capture raw observations. Extract signals. Turn them into next actions.
+        </p>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="panel capture-panel">
+        <div class="panel-head">
+          <h2>Capture</h2>
+          <p>Paste or type raw input fast. No formatting required.</p>
+        </div>
+
+        <div class="field-group">
+          <label for="entryDate">Date</label>
+          <input type="date" id="entryDate" />
+        </div>
+
+        <div class="field-group">
+          <label for="entryTags">Tags <span class="muted">(optional, comma-separated)</span></label>
+          <input
+            type="text"
+            id="entryTags"
+            placeholder="health, work, relationship, energy"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="entryStrength">Signal Strength <span class="muted">(optional)</span></label>
+          <select id="entryStrength">
+            <option value="">Not set</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="rawInput">Raw Input</label>
+          <textarea
+            id="rawInput"
+            placeholder="Example: Sleep 10.5 hrs. Awake 0730. Garden 0845. Coffee 0945. Breakfast 1045. Acquisition package bundle 1050. Cardio 1400. Outdoor cardio after extended sitting felt life-affirming."
+          ></textarea>
+        </div>
+
+        <div class="button-row">
+          <button id="evaluateBtn" class="primary-btn">Evaluate Entry</button>
+          <button id="clearBtn" class="ghost-btn" type="button">Clear</button>
+        </div>
+      </section>
+
+      <section class="panel preview-panel">
+        <div class="panel-head">
+          <h2>Structured Output</h2>
+          <p>Generated instantly from your raw entry.</p>
+        </div>
+
+        <div id="previewEmpty" class="empty-state">
+          No evaluated entry yet.
+        </div>
+
+        <div id="previewOutput" class="preview-output hidden">
+          <div class="output-block">
+            <div class="output-label">Timeline</div>
+            <div id="previewTimeline" class="output-content"></div>
+          </div>
+
+          <div class="output-block">
+            <div class="output-label">Signal</div>
+            <div id="previewSignal" class="output-content"></div>
+          </div>
+
+          <div class="output-block">
+            <div class="output-label">Insight</div>
+            <div id="previewInsight" class="output-content"></div>
+          </div>
+
+          <div class="output-block">
+            <div class="output-label">Next</div>
+            <div id="previewNext" class="output-content"></div>
+          </div>
+
+          <div class="button-row preview-actions">
+            <button id="saveBtn" class="primary-btn">Save Entry</button>
+            <button id="discardPreviewBtn" class="ghost-btn" type="button">Discard Preview</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel utilities-panel">
+        <div class="panel-head">
+          <h2>Utilities</h2>
+          <p>Move data in and out locally.</p>
+        </div>
+
+        <div class="button-grid">
+          <button id="exportJsonBtn" class="secondary-btn" type="button">Export JSON</button>
+          <label class="file-label secondary-btn" for="importJsonInput">Import JSON</label>
+          <input id="importJsonInput" type="file" accept=".json,application/json" hidden />
+        </div>
+      </section>
+
+      <section class="panel entries-panel">
+        <div class="panel-head">
+          <h2>Entries</h2>
+          <p>Review saved signals and expand when needed.</p>
+        </div>
+
+        <div id="entriesEmpty" class="empty-state">
+          No saved entries yet.
+        </div>
+
+        <div id="entriesList" class="entries-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <template id="entryCardTemplate">
+    <article class="entry-card">
+      <button class="entry-card-main" type="button">
+        <div class="entry-card-top">
+          <div class="entry-date"></div>
+          <div class="entry-strength-chip"></div>
+        </div>
+
+        <div class="entry-signal"></div>
+        <div class="entry-insight"></div>
+
+        <div class="entry-tags"></div>
+      </button>
+
+      <div class="entry-expanded hidden">
+        <div class="expanded-block">
+          <div class="expanded-label">Raw Input</div>
+          <div class="expanded-value raw-text"></div>
+        </div>
+
+        <div class="expanded-block">
+          <div class="expanded-label">Timeline</div>
+          <div class="expanded-value timeline-text"></div>
+        </div>
+
+        <div class="expanded-block">
+          <div class="expanded-label">Signal</div>
+          <div class="expanded-value signal-text"></div>
+        </div>
+
+        <div class="expanded-block">
+          <div class="expanded-label">Insight</div>
+          <div class="expanded-value insight-text"></div>
+        </div>
+
+        <div class="expanded-block">
+          <div class="expanded-label">Next</div>
+          <div class="expanded-value next-text"></div>
+        </div>
+
+        <div class="entry-actions">
+          <button class="secondary-btn edit-btn" type="button">Edit</button>
+          <button class="ghost-btn delete-btn" type="button">Delete</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
